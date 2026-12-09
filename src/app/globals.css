@@ -267,6 +267,10 @@
   .prose-bf table { width: 100%; border-collapse: collapse; font-size: 0.98rem; font-variant-numeric: tabular-nums; }
   .prose-bf th, .prose-bf td { border-bottom: 1px solid var(--line); padding: 0.6rem 0.4rem; text-align: left; }
   .prose-bf hr { border: 0; height: 3px; width: 4rem; border-radius: 3px; background: currentColor; }
+  .prompt-block { border: 1px solid var(--line); border-radius: 0.9rem; background: var(--surface); padding: 1.1rem 1.25rem; }
+  .prompt-block p { white-space: pre-wrap; font-size: 1rem; line-height: 1.6; font-weight: 400; }
+  .prompt-block button { margin-top: 0.9rem; border: 1px solid color-mix(in oklab, var(--fg) 35%, transparent); border-radius: 999px; padding: 0.55rem 1rem; cursor: pointer; transition: border-color 0.2s; }
+  .prompt-block button:hover { border-color: var(--fg); }
   .prose-bf code { font-size: 0.9em; background: var(--surface); padding: 0.1em 0.35em; border-radius: 4px; }
 }
 

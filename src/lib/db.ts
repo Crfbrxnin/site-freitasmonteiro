@@ -8,6 +8,7 @@ import { SEED_SERVICES } from "./seed-services";
 import { SEED_CATEGORIES, SEED_LANDINGS, SEED_POSTS } from "./seed-content";
 import { DRAFT_BATCHES } from "./content-drafts";
 import { CALENDAR_2027 } from "./calendar-2027";
+import { MATERIAL_IMPORTS } from "./material-imports";
 
 const SCHEMA_VERSION = 1;
 
@@ -235,6 +236,22 @@ async function migrateAndSeed(c: Client) {
       });
     }
     await c.batch(stmts, "write");
+  }
+
+  // Materiais cadastrados pelo código, uma única vez. O PDF não fica no repositório: é enviado pelo painel.
+  for (const m of MATERIAL_IMPORTS) {
+    const done = await c.execute({ sql: "SELECT value FROM meta WHERE key = ?", args: [m.key] });
+    if (done.rows.length) continue;
+    await c.batch(
+      [
+        {
+          sql: "INSERT OR IGNORE INTO materials (slug, title, data, position, active) VALUES (?, ?, ?, ?, 1)",
+          args: [m.slug, m.title, JSON.stringify({ ...m.data, file: "" }), m.position],
+        },
+        { sql: "INSERT OR IGNORE INTO meta (key, value) VALUES (?, ?)", args: [m.key, new Date().toISOString()] },
+      ],
+      "write",
+    );
   }
 
   // Primeiro administrador, a partir das variáveis de ambiente (somente se não houver usuários).

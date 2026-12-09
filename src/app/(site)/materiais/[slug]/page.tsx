@@ -90,7 +90,7 @@ export default async function MaterialPage({ params }: { params: Promise<{ slug:
               <LeadForm form={`material:${m.slug}`} variant="material" services={[]} submitLabel="Liberar download" />
             ) : (
               <p className="muted">
-                Este material ainda não está disponível para download. <Tbd show={site.geral.showPlaceholders}>arquivo PDF do material</Tbd>
+                O material completo estará disponível para download em breve. <Tbd show={site.geral.showPlaceholders}>arquivo PDF do material</Tbd>
               </p>
             )}
           </div>
