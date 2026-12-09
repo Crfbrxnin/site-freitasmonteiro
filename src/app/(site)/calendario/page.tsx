@@ -2,7 +2,8 @@ import Link from "next/link";
 import { getGroup, listMaterials } from "@/lib/repo";
 import { getSite, signatureLine, waLink } from "@/lib/site";
 import { buildMeta, breadcrumbJsonLd } from "@/lib/seo";
-import { MONTHS, parseMonth } from "@/lib/calendar";
+import { MONTHS, parseHolidays, parseMonth } from "@/lib/calendar";
+import { CalendarView } from "@/components/site/calendar-view";
 import { Emph } from "@/components/site/emph";
 import { FinalCta } from "@/components/site/blocks";
 import { LeadForm } from "@/components/site/lead-form";
@@ -22,8 +23,8 @@ export default async function CalendarioPage() {
   const months = MONTHS.map((name, i) => ({ name, id: `mes-${pad2(i + 1)}`, items: parseMonth(cal[`m${i + 1}`]) }));
   const filled = months.some((m) => m.items.length > 0);
   // Mês atual no fuso de Brasília, destacado só quando o calendário é do ano corrente.
-  const now = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo", year: "numeric", month: "2-digit" }).format(new Date());
-  const [curYear, curMonth] = now.split("-");
+  const now = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
+  const [curYear, curMonth, curDay] = now.split("-");
   const current = curYear === String(cal.year).trim() ? Number(curMonth) - 1 : -1;
   const pdf = materials.find((m) => m.kind === "calendario" && m.file && !m.externalUrl);
 
@@ -39,8 +40,8 @@ export default async function CalendarioPage() {
           <p className="lead-text mt-6 max-w-2xl">{cal.intro}</p>
           <div className="mt-10 flex flex-col gap-3 sm:flex-row">
             {current >= 0 && months[current].items.length > 0 && (
-              <a href={`#${months[current].id}`} className="btn btn-primary">
-                Ir para {MONTHS[current].toLowerCase()}
+              <a href="#calendario" className="btn btn-primary">
+                Ver {MONTHS[current].toLowerCase()}
               </a>
             )}
             {pdf && (
@@ -52,9 +53,17 @@ export default async function CalendarioPage() {
         </div>
       </section>
 
-      <section className="theme-papel section !pt-0" aria-label="Obrigações por mês">
-        <nav aria-label="Meses" className="sticky top-20 z-20 border-b hairline bg-papel/95 backdrop-blur">
-          <ul className="container-site flex gap-1 overflow-x-auto py-3">
+      <section id="calendario" className="theme-papel section scroll-mt-20 !pt-0" aria-label="Obrigações por mês">
+        <div className="container-site">
+        <CalendarView
+          year={Number(cal.year) || new Date().getFullYear()}
+          months={months.map((m) => m.items)}
+          holidays={parseHolidays(cal.holidays)}
+          todayMonth={current}
+          todayDay={current >= 0 ? Number(curDay) : -1}
+        >
+        <nav aria-label="Meses" className="sticky top-20 z-20 -mx-5 border-b hairline bg-papel/95 backdrop-blur sm:-mx-8 lg:-mx-12">
+          <ul className="flex gap-1 overflow-x-auto px-5 py-3 sm:px-8 lg:px-12">
             {months.map((m, i) => (
               <li key={m.id}>
                 <a
@@ -69,7 +78,7 @@ export default async function CalendarioPage() {
           </ul>
         </nav>
 
-        <div className="container-site">
+        <div>
           {!filled && (
             <p className="mt-14 max-w-xl muted">
               O calendário de {cal.year} está em preparação e será publicado aqui em breve.{" "}
@@ -99,6 +108,8 @@ export default async function CalendarioPage() {
               </section>
             ),
           )}
+        </div>
+        </CalendarView>
           {cal.note && <p className="mt-10 max-w-3xl text-sm leading-relaxed muted">{cal.note}</p>}
         </div>
       </section>
