@@ -76,6 +76,8 @@ Todas as páginas leem o banco a cada acesso (10–40 ms), então a instalação
 | `/sobre` | Posicionamento e princípios (do manual), Bruno Freitas, história, missão/visão/valores, filosofia, equipe |
 | `/servicos` e `/servicos/[url]` | Página geral e uma página por serviço (problema, benefícios, escopo, público, etapas, FAQ, formulário, WhatsApp) |
 | `/blog`, `/blog/[url]`, `/blog/categoria/[url]` | Busca, filtro por categoria, paginação, artigos com H2/H3, tempo de leitura, compartilhamento, relacionados, CTA |
+| `/materiais` e `/materiais/[url]` | E-books, calendários e modelos em PDF; o download é liberado depois do contato (vira lead). Materiais pagos usam link externo de venda |
+| `/calendario` | Calendário contábil do ano para consulta na tela, mês a mês, com download do PDF |
 | `/contato` | Formulário, dados de contato, redes e mapa (quando o endereço é público) |
 | `/orcamento` | Formulário de orçamento completo (aceita `?servico=<url>`) |
 | `/diagnostico` | Landing page do diagnóstico contábil inicial |

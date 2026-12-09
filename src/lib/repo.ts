@@ -8,6 +8,8 @@ import type {
   LandingData,
   Lead,
   LeadStatus,
+  Material,
+  MaterialData,
   Post,
   Service,
   ServiceData,
@@ -145,6 +147,57 @@ export async function saveLanding(id: number | null, v: { slug: string; title: s
 export async function deleteLanding(id: number) {
   const c = await db();
   await c.execute({ sql: "DELETE FROM landing_pages WHERE id = ?", args: [id] });
+}
+
+/* ───────────── Materiais (e-books, calendários) ───────────── */
+
+function rowToMaterial(r: Row): Material {
+  const data = JSON.parse(s(r.data)) as MaterialData;
+  return { ...data, id: n(r.id), slug: s(r.slug), title: s(r.title), position: n(r.position), active: n(r.active) === 1, updatedAt: s(r.updated_at) };
+}
+
+export async function listMaterials(opts: { includeInactive?: boolean } = {}) {
+  const c = await db();
+  const r = await c.execute(`SELECT * FROM materials ${opts.includeInactive ? "" : "WHERE active = 1"} ORDER BY position, id`);
+  return r.rows.map(rowToMaterial);
+}
+
+export async function getMaterial(slugOrId: string | number, opts: { includeInactive?: boolean } = {}) {
+  const c = await db();
+  const byId = typeof slugOrId === "number";
+  const r = await c.execute({
+    sql: `SELECT * FROM materials WHERE ${byId ? "id" : "slug"} = ? ${opts.includeInactive ? "" : "AND active = 1"}`,
+    args: [slugOrId],
+  });
+  return r.rows[0] ? rowToMaterial(r.rows[0]) : null;
+}
+
+export async function saveMaterial(id: number | null, v: { slug: string; title: string; position: number; active: boolean; data: MaterialData }) {
+  const c = await db();
+  if (id) {
+    await c.execute({
+      sql: "UPDATE materials SET slug = ?, title = ?, data = ?, position = ?, active = ?, updated_at = ? WHERE id = ?",
+      args: [v.slug, v.title, JSON.stringify(v.data), v.position, v.active ? 1 : 0, nowIso(), id],
+    });
+    return id;
+  }
+  const r = await c.execute({
+    sql: "INSERT INTO materials (slug, title, data, position, active) VALUES (?, ?, ?, ?, ?)",
+    args: [v.slug, v.title, JSON.stringify(v.data), v.position, v.active ? 1 : 0],
+  });
+  return Number(r.lastInsertRowid);
+}
+
+export async function deleteMaterial(id: number) {
+  const c = await db();
+  await c.execute({ sql: "DELETE FROM materials WHERE id = ?", args: [id] });
+}
+
+/** Quantos contatos cada material já gerou (pelo nome do formulário gravado no lead). */
+export async function countMaterialLeads() {
+  const c = await db();
+  const r = await c.execute("SELECT form AS k, COUNT(*) AS n FROM leads WHERE form LIKE 'material:%' GROUP BY form");
+  return Object.fromEntries(r.rows.map((row) => [s(row.k).slice(9), n(row.n)])) as Record<string, number>;
 }
 
 /* ───────────── Categories ───────────── */
@@ -314,7 +367,7 @@ export async function deletePost(id: number) {
   await c.execute({ sql: "DELETE FROM posts WHERE id = ?", args: [id] });
 }
 
-export async function slugExists(table: "posts" | "services" | "landing_pages" | "categories", slug: string, exceptId?: number | null) {
+export async function slugExists(table: "posts" | "services" | "landing_pages" | "categories" | "materials", slug: string, exceptId?: number | null) {
   const c = await db();
   const r = await c.execute({ sql: `SELECT id FROM ${table} WHERE slug = ? AND id <> ?`, args: [slug, exceptId ?? 0] });
   return r.rows.length > 0;
@@ -522,9 +575,9 @@ export async function insertMedia(v: { id: string; filename: string; mime: strin
 
 export async function getMedia(id: string) {
   const c = await db();
-  const r = await c.execute({ sql: "SELECT mime, data FROM media WHERE id = ?", args: [id] });
+  const r = await c.execute({ sql: "SELECT mime, data, filename FROM media WHERE id = ?", args: [id] });
   if (!r.rows[0]) return null;
-  return { mime: s(r.rows[0].mime), data: r.rows[0].data as ArrayBuffer };
+  return { mime: s(r.rows[0].mime), data: r.rows[0].data as ArrayBuffer, filename: s(r.rows[0].filename) };
 }
 
 export async function listMedia() {

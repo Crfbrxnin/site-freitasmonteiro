@@ -84,3 +84,34 @@ export function postFields(categories: { id: number; name: string }[], services:
 }
 
 export { iconOptions };
+
+export const MATERIAL_FIELDS: Field[] = [
+  { name: "title", label: "Título do material", type: "text", required: true },
+  { name: "slug", label: "URL amigável", type: "text", help: "Endereço: /materiais/<url>. Deixe vazio para gerar a partir do título." },
+  { name: "active", label: "Material ativo (visível no site)", type: "boolean" },
+  { name: "position", label: "Ordem de exibição", type: "number" },
+  {
+    name: "kind",
+    label: "Tipo",
+    type: "select",
+    options: [
+      { value: "ebook", label: "E-book" },
+      { value: "calendario", label: "Calendário (aparece também na página /calendario)" },
+      { value: "planilha", label: "Planilha ou modelo" },
+      { value: "outro", label: "Outro" },
+    ],
+  },
+  { name: "short", label: "Resumo (card)", type: "textarea", recommended: 160 },
+  { name: "description", label: "Descrição completa", type: "markdown", help: "O que a pessoa vai encontrar no material. Use listas para os tópicos." },
+  { name: "coverImage", label: "Capa", type: "image", help: "Recomendado: imagem vertical (3:4). JPG, PNG, WebP ou AVIF até 4 MB." },
+  { name: "file", label: "Arquivo (PDF)", type: "file" },
+  { name: "priceLabel", label: "Preço exibido (somente materiais pagos)", type: "text", placeholder: "Ex.: R$ 47,00", help: "Deixe vazio para material gratuito." },
+  {
+    name: "externalUrl",
+    label: "Link de venda (somente materiais pagos)",
+    type: "url",
+    help: "Página de pagamento em Hotmart, Kiwify, Mercado Pago etc. Com este campo preenchido, o botão leva para a compra e o formulário de download não aparece.",
+  },
+  { name: "seoTitle", label: "Metatítulo (SEO)", type: "text", recommended: 60 },
+  { name: "metaDescription", label: "Metadescrição (SEO)", type: "textarea", recommended: 155 },
+];

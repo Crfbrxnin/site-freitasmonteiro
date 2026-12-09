@@ -14,9 +14,9 @@ import {
 } from "@/lib/auth";
 import * as repo from "@/lib/repo";
 import { GROUP_MAP, type Field } from "@/lib/settings-schema";
-import { LANDING_FIELDS, SERVICE_FIELDS, postFields } from "@/lib/admin-schemas";
+import { LANDING_FIELDS, MATERIAL_FIELDS, SERVICE_FIELDS, postFields } from "@/lib/admin-schemas";
 import { slugify } from "@/lib/utils";
-import type { LandingData, LeadStatus, PostStatus, ServiceData } from "@/lib/types";
+import type { LandingData, LeadStatus, MaterialData, PostStatus, ServiceData } from "@/lib/types";
 
 type State = { ok?: boolean; error?: string; message?: string; email?: string } | null;
 
@@ -47,6 +47,7 @@ function coerce(fields: Field[], raw: Record<string, unknown>): Record<string, a
         out[f.name] = s === "" || /^https:\/\//.test(s) ? s : "";
         break;
       }
+      case "file":
       case "image": {
         const s = String(v ?? "").trim().slice(0, 600);
         out[f.name] = s === "" || /^(\/[\w\-./]+|https:\/\/)/.test(s) ? s : "";
@@ -172,6 +173,32 @@ export async function deleteLandingAction(fd: FormData) {
   await repo.deleteLanding(Number(fd.get("id")));
   refreshSite();
   redirect("/admin/landing-pages");
+}
+
+/* ───────────── Materiais ───────────── */
+
+export async function saveMaterialAction(id: number | null, _: State, fd: FormData): Promise<State> {
+  await requireUser();
+  const d = coerce(MATERIAL_FIELDS, payload(fd));
+  if (!d.title) return { error: "Informe o título do material." };
+  const slug = slugify(d.slug || d.title);
+  if (!slug) return { error: "URL inválida." };
+  if (await repo.slugExists("materials", slug, id)) return { error: "Já existe um material com esta URL." };
+  if (!["ebook", "calendario", "planilha", "outro"].includes(d.kind)) d.kind = "ebook";
+  if (d.file && !/^\/api\/media\/[a-z0-9]+$/.test(d.file)) d.file = "";
+  const { title, active, position, slug: _s, ...rest } = d;
+  const newId = await repo.saveMaterial(id, { slug, title, active, position, data: rest as MaterialData });
+  refreshSite();
+  if (!id) redirect(`/admin/materiais/${newId}?criado=1`);
+  if (active && !rest.file && !rest.externalUrl) return { ok: true, message: "Salvo, mas ainda sem arquivo: envie o PDF para liberar o download." };
+  return { ok: true, message: "Material salvo." };
+}
+
+export async function deleteMaterialAction(fd: FormData) {
+  await requireUser();
+  await repo.deleteMaterial(Number(fd.get("id")));
+  refreshSite();
+  redirect("/admin/materiais");
 }
 
 /* ───────────── Blog ───────────── */

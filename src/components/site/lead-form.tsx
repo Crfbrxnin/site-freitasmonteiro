@@ -7,7 +7,7 @@ import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { readAttribution, track } from "@/lib/client";
 import { COMPANY_SIZES, COMPANY_TYPES, cx } from "@/lib/utils";
 
-type Variant = "contato" | "orcamento" | "curto";
+type Variant = "contato" | "orcamento" | "curto" | "material";
 
 const TURNSTILE_KEY = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY || "";
 
@@ -42,6 +42,7 @@ export function LeadForm({
   const [message, setMessage] = useState("");
   const [sending, setSending] = useState(false);
   const [phone, setPhone] = useState("");
+  const [download, setDownload] = useState("");
 
   useEffect(() => {
     startedAt.current = Date.now();
@@ -78,6 +79,11 @@ export function LeadForm({
         return;
       }
       track("generate_lead", { form });
+      if (data.download) {
+        setDownload(data.download);
+        setSending(false);
+        return;
+      }
       router.push(`/obrigado?origem=${encodeURIComponent(form)}`);
     } catch {
       setMessage("Sem conexão no momento. Verifique a internet e tente novamente.");
@@ -97,6 +103,20 @@ export function LeadForm({
         {errors[name]}
       </p>
     ) : null;
+
+  if (download) {
+    return (
+      <div role="status" className={cx("rounded-2xl border hairline p-6 sm:p-8", className)}>
+        <p className="display display-sm">
+          Pronto. <em>Seu material está liberado.</em>
+        </p>
+        <p className="mt-3 muted">Se o download não começar sozinho, use o botão abaixo.</p>
+        <a href={download} className="btn btn-primary mt-6" download>
+          Baixar o arquivo
+        </a>
+      </div>
+    );
+  }
 
   return (
     <form onSubmit={onSubmit} noValidate className={cx("grid gap-5 sm:grid-cols-2", className)}>
@@ -180,6 +200,7 @@ export function LeadForm({
         </div>
       )}
 
+      {variant !== "material" && (
       <div className={variant === "curto" ? "sm:col-span-2" : ""}>
         <label htmlFor={`${id}-service`} className="field-label">
           {variant === "orcamento" ? "Serviço desejado" : "Serviço de interesse"}
@@ -193,7 +214,9 @@ export function LeadForm({
           ))}
         </select>
       </div>
+      )}
 
+      {variant !== "material" && (
       <div className="sm:col-span-2">
         <label htmlFor={`${id}-message`} className="field-label">
           {variant === "orcamento" ? "Mensagem adicional" : "Mensagem"}
@@ -206,6 +229,7 @@ export function LeadForm({
         />
         {err("message")}
       </div>
+      )}
 
       {/* Honeypot: invisível para pessoas, preenchido por robôs. */}
       <div aria-hidden className="absolute -left-[9999px] h-0 w-0 overflow-hidden">

@@ -11,6 +11,7 @@ export type FieldType =
   | "textarea"
   | "markdown"
   | "image"
+  | "file"
   | "url"
   | "email"
   | "boolean"
@@ -296,6 +297,40 @@ export const GROUPS: Group[] = [
     },
   },
   {
+    key: "calendario",
+    title: "Calendário contábil",
+    description: "Página /calendario com as obrigações do ano, mês a mês. A cada ano, troque o ano e as datas: o endereço continua o mesmo. Confira todas as datas antes de salvar.",
+    fields: [
+      { name: "year", label: "Ano do calendário", type: "text", maxLength: 4 },
+      { name: "title", label: "Título da página", type: "text", help: "Use *asteriscos* para a palavra em itálico." },
+      { name: "intro", label: "Introdução", type: "textarea" },
+      { name: "note", label: "Aviso sobre as datas", type: "textarea" },
+      { name: "m1", label: "Janeiro", type: "textarea", help: "Uma obrigação por linha, no formato: dia | obrigação | quem deve cumprir. Ex.: 20 | DAS do Simples Nacional | Empresas do Simples. O terceiro campo é opcional." },
+      { name: "m2", label: "Fevereiro", type: "textarea" },
+      { name: "m3", label: "Março", type: "textarea" },
+      { name: "m4", label: "Abril", type: "textarea" },
+      { name: "m5", label: "Maio", type: "textarea" },
+      { name: "m6", label: "Junho", type: "textarea" },
+      { name: "m7", label: "Julho", type: "textarea" },
+      { name: "m8", label: "Agosto", type: "textarea" },
+      { name: "m9", label: "Setembro", type: "textarea" },
+      { name: "m10", label: "Outubro", type: "textarea" },
+      { name: "m11", label: "Novembro", type: "textarea" },
+      { name: "m12", label: "Dezembro", type: "textarea" },
+      { name: "seoTitle", label: "Metatítulo (SEO)", type: "text", recommended: 60 },
+      { name: "metaDescription", label: "Metadescrição (SEO)", type: "textarea", recommended: 155 },
+    ],
+    defaults: {
+      year: "2027",
+      title: "Calendário contábil *2027.*",
+      intro: "As principais obrigações fiscais, contábeis e trabalhistas do ano, mês a mês, para consultar quando precisar.",
+      note: "As datas podem variar conforme o regime tributário, a atividade e o município da empresa. Quando o vencimento cai em dia não útil, confira a regra de antecipação ou prorrogação de cada obrigação.",
+      m1: "", m2: "", m3: "", m4: "", m5: "", m6: "", m7: "", m8: "", m9: "", m10: "", m11: "", m12: "",
+      seoTitle: "Calendário contábil 2027: obrigações mês a mês | Bruno Freitas Contabilidade",
+      metaDescription: "Consulte o calendário contábil de 2027 com as principais obrigações fiscais, contábeis e trabalhistas de cada mês.",
+    },
+  },
+  {
     key: "seo",
     title: "SEO das páginas",
     description: "Metatítulo (até ~60 caracteres) e metadescrição (até ~155) de cada página fixa. Serviços, artigos e landing pages têm SEO próprio nas respectivas telas.",
@@ -308,6 +343,8 @@ export const GROUPS: Group[] = [
       { name: "servicosDescription", label: "Serviços — metadescrição", type: "textarea", recommended: 155 },
       { name: "blogTitle", label: "Blog — metatítulo", type: "text", recommended: 60 },
       { name: "blogDescription", label: "Blog — metadescrição", type: "textarea", recommended: 155 },
+      { name: "materiaisTitle", label: "Materiais — metatítulo", type: "text", recommended: 60 },
+      { name: "materiaisDescription", label: "Materiais — metadescrição", type: "textarea", recommended: 155 },
       { name: "contatoTitle", label: "Contato — metatítulo", type: "text", recommended: 60 },
       { name: "contatoDescription", label: "Contato — metadescrição", type: "textarea", recommended: 155 },
       { name: "orcamentoTitle", label: "Orçamento — metatítulo", type: "text", recommended: 60 },
@@ -326,6 +363,8 @@ export const GROUPS: Group[] = [
         "Abertura de empresas, contabilidade empresarial, planejamento tributário, gestão fiscal, departamento pessoal, regularização, MEI e consultoria.",
       blogTitle: "Blog contábil | Bruno Freitas Contabilidade",
       blogDescription: "Artigos sobre impostos, MEI, abertura de empresas, gestão e obrigações contábeis, explicados em linguagem simples.",
+      materiaisTitle: "Materiais gratuitos: e-books e calendários | Bruno Freitas Contabilidade",
+      materiaisDescription: "E-books, calendários e modelos para organizar a contabilidade e as obrigações da sua empresa.",
       contatoTitle: "Contato | Bruno Freitas Contabilidade",
       contatoDescription: "Fale com a Bruno Freitas Contabilidade pelo WhatsApp, e-mail ou formulário e solicite uma proposta para sua empresa.",
       orcamentoTitle: "Solicitar orçamento de contabilidade | Bruno Freitas Contabilidade",

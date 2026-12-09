@@ -18,8 +18,14 @@ export default async function AdminMedia({ searchParams }: { searchParams: Promi
       <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {items.map((m) => (
           <li key={m.id} className="overflow-hidden rounded-2xl border hairline bg-[var(--surface)]">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={m.url} alt={m.alt} className="aspect-[4/3] w-full object-cover" loading="lazy" />
+            {m.mime === "application/pdf" ? (
+              <div className="flex aspect-[4/3] w-full items-center justify-center bg-tinta text-papel">
+                <span className="label">PDF</span>
+              </div>
+            ) : (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={m.url} alt={m.alt} className="aspect-[4/3] w-full object-cover" loading="lazy" />
+            )}
             <div className="space-y-2 p-3 text-xs">
               <p className="truncate font-medium">{m.filename}</p>
               <p className="tnum muted">{Math.round(m.size / 1024)} KB</p>

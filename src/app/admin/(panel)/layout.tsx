@@ -17,6 +17,8 @@ export default async function PanelLayout({ children }: { children: React.ReactN
         ["/admin/blog", "Blog"],
         ["/admin/categorias", "Categorias"],
         ["/admin/depoimentos", "Depoimentos"],
+        ["/admin/materiais", "Materiais"],
+        ["/admin/conteudo/calendario", "Calendário contábil"],
         ["/admin/landing-pages", "Landing pages"],
         ["/admin/midia", "Mídia"],
       ],

@@ -116,6 +116,8 @@ export function FieldInput({ field, value, onChange }: { field: Field; value: an
       );
     case "markdown":
       return <MarkdownField field={field} value={value || ""} onChange={onChange} />;
+    case "file":
+      return <FileField field={field} value={value || ""} onChange={onChange} />;
     case "image":
       return <ImageField field={field} value={value || ""} onChange={onChange} />;
     case "number":
@@ -366,6 +368,62 @@ function MarkdownField({ field, value, onChange }: { field: Field; value: string
         </div>
       )}
       <Help text={field.help} />
+    </div>
+  );
+}
+
+function FileField({ field, value, onChange }: { field: Field; value: string; onChange: (v: string) => void }) {
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState("");
+  const [name, setName] = useState("");
+  async function upload(file: File) {
+    setBusy(true);
+    setErr("");
+    const fd = new FormData();
+    fd.append("file", file);
+    fd.append("kind", "pdf");
+    try {
+      const res = await fetch("/api/admin/upload", { method: "POST", body: fd });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Falha no envio");
+      onChange(data.url);
+      setName(file.name);
+    } catch (e) {
+      setErr(e instanceof Error ? e.message : "Falha no envio");
+    } finally {
+      setBusy(false);
+    }
+  }
+  return (
+    <div>
+      <span className="field-label">{field.label}</span>
+      <div className="rounded-xl border hairline bg-[var(--surface)] p-4">
+        <p className="text-sm">
+          {value ? (
+            <>
+              <span className="font-medium">Arquivo enviado{name ? `: ${name}` : ""}.</span>{" "}
+              <a href={value} className="underline underline-offset-2">
+                Baixar para conferir
+              </a>
+            </>
+          ) : (
+            <span className="muted">Nenhum arquivo enviado.</span>
+          )}
+        </p>
+        <div className="mt-3 flex flex-wrap items-center gap-3">
+          <label className="btn btn-ghost !min-h-9 !px-4 !text-[0.7rem]">
+            {busy ? "Enviando…" : value ? "Trocar PDF" : "Enviar PDF"}
+            <input type="file" accept="application/pdf" className="sr-only" disabled={busy} onChange={(e) => e.target.files?.[0] && upload(e.target.files[0])} />
+          </label>
+          {value && (
+            <button type="button" className="text-sm underline underline-offset-2" onClick={() => onChange("")}>
+              Remover
+            </button>
+          )}
+        </div>
+        {err && <p className="field-error">{err}</p>}
+      </div>
+      <Help text={field.help || "PDF de até 25 MB. Depois de enviar, clique em Salvar."} />
     </div>
   );
 }

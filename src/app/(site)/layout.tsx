@@ -12,6 +12,7 @@ const NAV: NavItem[] = [
   { href: "/sobre", label: "Sobre nós" },
   { href: "/servicos", label: "Serviços" },
   { href: "/blog", label: "Blog" },
+  { href: "/materiais", label: "Materiais" },
   { href: "/contato", label: "Contato" },
 ];
 

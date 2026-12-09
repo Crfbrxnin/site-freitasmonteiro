@@ -2,7 +2,7 @@ import { after, NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
 import { rateLimit } from "@/lib/auth";
 import { deliverLead } from "@/lib/notify";
-import { getService, insertLead, setLeadDelivery, type LeadInput } from "@/lib/repo";
+import { getMaterial, getService, insertLead, setLeadDelivery, type LeadInput } from "@/lib/repo";
 
 export const runtime = "nodejs";
 
@@ -69,6 +69,7 @@ export async function POST(req: NextRequest) {
   }
 
   const service = d.service ? await getService(d.service) : null;
+  const material = d.form.startsWith("material:") ? await getMaterial(d.form.slice(9)) : null;
   const a = d.attribution;
   const lead: LeadInput = {
     form: d.form,
@@ -94,9 +95,11 @@ export async function POST(req: NextRequest) {
   const id = await insertLead(lead);
 
   after(async () => {
-    const results = await deliverLead(id, lead, service?.title || "");
+    const results = await deliverLead(id, lead, service?.title || (material ? `Material: ${material.title}` : ""));
     await setLeadDelivery(id, JSON.stringify(results));
   });
 
-  return NextResponse.json({ ok: true });
+  // Material gratuito: o link do arquivo só é entregue depois do contato registrado.
+  const download = material && !material.externalUrl && /^\/api\/media\/[a-z0-9]+$/.test(material.file) ? material.file : undefined;
+  return NextResponse.json({ ok: true, download });
 }

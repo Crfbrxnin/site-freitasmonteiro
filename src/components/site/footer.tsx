@@ -57,6 +57,8 @@ export function Footer({ site, services, minimal = false }: { site: PublicSite; 
                   ["/servicos", "Serviços"],
                   ["/blog", "Blog"],
                   ["/contato", "Contato"],
+                  ["/materiais", "Materiais"],
+                  ["/calendario", "Calendário contábil"],
                   ["/orcamento", "Solicitar orçamento"],
                   ["/politica-de-privacidade", "Política de Privacidade"],
                 ].map(([href, label]) => (

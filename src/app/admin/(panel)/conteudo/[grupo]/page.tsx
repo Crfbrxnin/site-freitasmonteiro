@@ -8,7 +8,7 @@ import { SchemaForm } from "@/components/admin/schema-form";
 import { Notice, PageTitle } from "@/components/admin/ui";
 import { saveGroupAction } from "../../../actions";
 
-const PREVIEW: Record<string, string> = { home: "/", sobre: "/sobre", contato: "/contato", privacidade: "/politica-de-privacidade" };
+const PREVIEW: Record<string, string> = { home: "/", sobre: "/sobre", contato: "/contato", calendario: "/calendario", privacidade: "/politica-de-privacidade" };
 
 export default async function GroupPage({ params }: { params: Promise<{ grupo: string }> }) {
   const { grupo } = await params;

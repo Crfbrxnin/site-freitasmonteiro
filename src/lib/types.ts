@@ -132,3 +132,26 @@ export type User = {
   createdAt: string;
   lastLoginAt: string | null;
 };
+
+export type MaterialKind = "ebook" | "calendario" | "planilha" | "outro";
+
+export type MaterialData = {
+  kind: MaterialKind;
+  short: string;
+  description: string;
+  coverImage: string;
+  file: string;
+  priceLabel: string;
+  externalUrl: string;
+  seoTitle: string;
+  metaDescription: string;
+};
+
+export type Material = {
+  id: number;
+  slug: string;
+  title: string;
+  position: number;
+  active: boolean;
+  updatedAt: string;
+} & MaterialData;
