@@ -16,7 +16,8 @@ export type DraftPost = {
   content: string;
 };
 
-export const DRAFT_BATCHES: { key: string; posts: DraftPost[] }[] = [
+/** `publish: true` publica o lote na hora (usado para notícias pedidas pelo escritório); sem isso, entra como rascunho. */
+export const DRAFT_BATCHES: { key: string; publish?: boolean; posts: DraftPost[] }[] = [
   {
     key: "drafts_2026_12_reforma_tributaria",
     posts: [
@@ -186,6 +187,49 @@ O split payment não aumenta o imposto, mas muda a hora em que ele sai do caixa.
 Se quiser projetar o efeito no caixa da sua empresa, conheça a [consultoria empresarial](/servicos/consultoria-empresarial) ou solicite um [diagnóstico contábil inicial](/diagnostico).
 
 *Este artigo traz a opinião do autor e reflete as regras conhecidas em dezembro de 2026. O cronograma do split payment depende de atos da Receita Federal e do Comitê Gestor do IBS e pode mudar.*`,
+      },
+    ],
+  },
+  {
+    key: "news_2026_12_09_cbs_cae",
+    publish: true,
+    posts: [
+      {
+        slug: "cae-do-senado-aprova-aliquota-de-10-5-para-a-cbs-em-2027",
+        title: "CAE do Senado aprova alíquota de 10,5% para a CBS em 2027",
+        excerpt:
+          "Comissão de Assuntos Econômicos aprovou a alíquota de referência da CBS em 10,5%, abaixo dos 11,3% calculados pelo TCU. O texto ainda precisa ser votado no plenário do Senado.",
+        category: "noticias-e-atualizacoes",
+        serviceSlug: "planejamento-tributario",
+        coverImage: "/images/edificio.jpg",
+        coverAlt: "Fachada de edifício comercial com janelas de vidro, em preto e branco",
+        metaTitle: "CAE do Senado aprova alíquota de 10,5% para a CBS em 2027",
+        metaDescription:
+          "A Comissão de Assuntos Econômicos do Senado aprovou alíquota de referência de 10,5% para a CBS em 2027, 0,8 ponto abaixo do cálculo do TCU. Falta a votação em plenário.",
+        content: `A Comissão de Assuntos Econômicos (CAE) do Senado aprovou nesta quarta-feira, 9 de dezembro, a alíquota de referência de 10,5% para a Contribuição sobre Bens e Serviços (CBS) em 2027. A votação foi simbólica.
+
+O percentual ficou 0,8 ponto percentual abaixo do cálculo do Tribunal de Contas da União (TCU), que havia chegado a 11,3%.
+
+## O que foi aprovado
+
+- **Alíquota de referência da CBS para 2027:** 10,5%.
+- **Cálculo do TCU:** 11,3%.
+- **Diferença:** 0,8 ponto percentual.
+- **Relator:** senador Eduardo Braga (MDB-AM).
+
+Segundo o relatório, a diferença em relação ao TCU vem das premissas usadas no cálculo, entre elas a estimativa de quanto do imposto devido deixa de ser arrecadado.
+
+## Próximos passos
+
+O projeto de resolução ainda precisa ser votado no plenário do Senado. O prazo para essa votação termina em 15 de dezembro. Se o plenário não votar até lá, vale para 2027 a alíquota calculada pelo TCU, de 11,3%.
+
+## O que é a CBS
+
+A CBS é o tributo federal criado pela Reforma Tributária. Ela substitui o PIS e a Cofins a partir de 1º de janeiro de 2027.
+
+Em 2027 e 2028, a CBS é cobrada com redução de 0,1 ponto percentual, e o IBS, tributo de estados e municípios, tem alíquota de 0,1%.
+
+*Texto publicado em 9 de dezembro de 2026, com informações divulgadas pela imprensa. A alíquota só se torna definitiva depois da votação em plenário.*`,
       },
     ],
   },

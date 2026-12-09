@@ -208,8 +208,8 @@ async function migrateAndSeed(c: Client) {
     const stmts: InStatement[] = batch.posts.map((p) => ({
       sql: `INSERT OR IGNORE INTO posts (slug, title, excerpt, content, cover_image, cover_alt, category_id, author, status,
               published_at, meta_title, meta_description, service_slug)
-            VALUES (?, ?, ?, ?, ?, ?, (SELECT id FROM categories WHERE slug = ?), ?, 'draft', ?, ?, ?, ?)`,
-      args: [p.slug, p.title, p.excerpt, p.content, p.coverImage, p.coverAlt, p.category, "Bruno Freitas", new Date().toISOString(), p.metaTitle, p.metaDescription, p.serviceSlug],
+            VALUES (?, ?, ?, ?, ?, ?, (SELECT id FROM categories WHERE slug = ?), ?, ?, ?, ?, ?, ?)`,
+      args: [p.slug, p.title, p.excerpt, p.content, p.coverImage, p.coverAlt, p.category, "Bruno Freitas", batch.publish ? "published" : "draft", new Date().toISOString(), p.metaTitle, p.metaDescription, p.serviceSlug],
     }));
     stmts.push({ sql: "INSERT OR IGNORE INTO meta (key, value) VALUES (?, ?)", args: [batch.key, new Date().toISOString()] });
     await c.batch(stmts, "write");
