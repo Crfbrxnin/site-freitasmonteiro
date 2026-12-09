@@ -7,6 +7,7 @@ import bcrypt from "bcryptjs";
 import { SEED_SERVICES } from "./seed-services";
 import { SEED_CATEGORIES, SEED_LANDINGS, SEED_POSTS } from "./seed-content";
 import { DRAFT_BATCHES } from "./content-drafts";
+import { CALENDAR_2027 } from "./calendar-2027";
 
 const SCHEMA_VERSION = 1;
 
@@ -210,6 +211,29 @@ async function migrateAndSeed(c: Client) {
       args: [p.slug, p.title, p.excerpt, p.content, p.coverImage, p.coverAlt, p.category, "Bruno Freitas", new Date().toISOString(), p.metaTitle, p.metaDescription, p.serviceSlug],
     }));
     stmts.push({ sql: "INSERT OR IGNORE INTO meta (key, value) VALUES (?, ?)", args: [batch.key, new Date().toISOString()] });
+    await c.batch(stmts, "write");
+  }
+
+  // Importação única do calendário de 2027. Só preenche se os meses ainda estiverem vazios: nunca sobrescreve o que foi editado no painel.
+  const calDone = await c.execute("SELECT value FROM meta WHERE key = 'calendar_import_2027'");
+  if (calDone.rows.length === 0) {
+    const row = await c.execute("SELECT value FROM settings WHERE key = 'calendario'");
+    let stored: Record<string, unknown> = {};
+    try {
+      stored = row.rows[0] ? JSON.parse(String(row.rows[0].value)) : {};
+    } catch {
+      stored = {};
+    }
+    const empty = CALENDAR_2027.every((_, i) => !String(stored[`m${i + 1}`] ?? "").trim());
+    const stmts: InStatement[] = [{ sql: "INSERT OR IGNORE INTO meta (key, value) VALUES ('calendar_import_2027', ?)", args: [new Date().toISOString()] }];
+    if (empty) {
+      const next: Record<string, unknown> = { ...stored, year: "2027" };
+      CALENDAR_2027.forEach((text, i) => (next[`m${i + 1}`] = text));
+      stmts.push({
+        sql: `INSERT INTO settings (key, value) VALUES ('calendario', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value`,
+        args: [JSON.stringify(next)],
+      });
+    }
     await c.batch(stmts, "write");
   }
 
