@@ -5,6 +5,7 @@ import path from "node:path";
 import bcrypt from "bcryptjs";
 import { SEED_SERVICES } from "./seed-services";
 import { SEED_CATEGORIES, SEED_LANDINGS, SEED_POSTS } from "./seed-content";
+import { DRAFT_BATCHES } from "./content-drafts";
 
 const SCHEMA_VERSION = 1;
 
@@ -185,6 +186,20 @@ async function migrateAndSeed(c: Client) {
         args: [p.slug, p.title, p.excerpt, p.content, p.coverImage, p.coverAlt, p.category, "Bruno Freitas", p.publishedAt, p.metaTitle, p.metaDescription, p.serviceSlug],
       }),
     );
+    await c.batch(stmts, "write");
+  }
+
+  // Lotes de artigos novos: entram uma única vez, sempre como rascunho, para revisão no painel.
+  for (const batch of DRAFT_BATCHES) {
+    const done = await c.execute({ sql: "SELECT value FROM meta WHERE key = ?", args: [batch.key] });
+    if (done.rows.length) continue;
+    const stmts: InStatement[] = batch.posts.map((p) => ({
+      sql: `INSERT OR IGNORE INTO posts (slug, title, excerpt, content, cover_image, cover_alt, category_id, author, status,
+              published_at, meta_title, meta_description, service_slug)
+            VALUES (?, ?, ?, ?, ?, ?, (SELECT id FROM categories WHERE slug = ?), ?, 'draft', ?, ?, ?, ?)`,
+      args: [p.slug, p.title, p.excerpt, p.content, p.coverImage, p.coverAlt, p.category, "Bruno Freitas", new Date().toISOString(), p.metaTitle, p.metaDescription, p.serviceSlug],
+    }));
+    stmts.push({ sql: "INSERT OR IGNORE INTO meta (key, value) VALUES (?, ?)", args: [batch.key, new Date().toISOString()] });
     await c.batch(stmts, "write");
   }
 
