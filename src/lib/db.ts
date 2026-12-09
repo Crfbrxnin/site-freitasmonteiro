@@ -2,6 +2,7 @@ import "server-only";
 import { createClient, type Client, type InStatement } from "@libsql/client";
 import { mkdirSync } from "node:fs";
 import path from "node:path";
+import { createHash } from "node:crypto";
 import bcrypt from "bcryptjs";
 import { SEED_SERVICES } from "./seed-services";
 import { SEED_CATEGORIES, SEED_LANDINGS, SEED_POSTS } from "./seed-content";
@@ -217,6 +218,33 @@ async function migrateAndSeed(c: Client) {
           sql: "INSERT OR IGNORE INTO users (email, name, password_hash, role) VALUES (?, ?, ?, 'admin')",
           args: [email, "Administrador", hash],
         });
+      }
+    }
+  }
+
+  // Redefinição de senha pela hospedagem: defina ADMIN_EMAIL e ADMIN_RESET_PASSWORD, entre no painel e apague a variável.
+  // Cada valor é aplicado uma única vez, então a senha trocada depois no painel não é sobrescrita em reinícios.
+  const reset = process.env.ADMIN_RESET_PASSWORD;
+  if (email && reset) {
+    if (reset.length < 10) {
+      console.warn("[admin] ADMIN_RESET_PASSWORD precisa ter pelo menos 10 caracteres. Senha não alterada.");
+    } else {
+      const mark = createHash("sha256").update(`${email.toLowerCase()}:${reset}`).digest("hex");
+      const applied = await c.execute("SELECT value FROM meta WHERE key = 'admin_reset_applied'");
+      if (String(applied.rows[0]?.value ?? "") !== mark) {
+        const hash = await bcrypt.hash(reset, 12);
+        await c.batch(
+          [
+            {
+              sql: `INSERT INTO users (email, name, password_hash, role) VALUES (?, 'Administrador', ?, 'admin')
+                    ON CONFLICT(email) DO UPDATE SET password_hash = excluded.password_hash, role = 'admin', session_version = session_version + 1`,
+              args: [email, hash],
+            },
+            { sql: "INSERT OR REPLACE INTO meta (key, value) VALUES ('admin_reset_applied', ?)", args: [mark] },
+          ],
+          "write",
+        );
+        console.warn(`[admin] Senha de ${email} redefinida por ADMIN_RESET_PASSWORD. Remova a variável da hospedagem.`);
       }
     }
   }
